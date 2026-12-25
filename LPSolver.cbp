@@ -32,6 +32,8 @@
 			<Add option="-Wall" />
 			<Add option="-fexceptions" />
 		</Compiler>
+		<Unit filename="dvofazna.cpp" />
+		<Unit filename="dvofazna.h" />
 		<Unit filename="lpmodel.cpp" />
 		<Unit filename="lpmodel.h" />
 		<Unit filename="main.cpp" />

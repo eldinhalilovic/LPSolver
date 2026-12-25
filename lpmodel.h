@@ -5,8 +5,8 @@
 #include<string>
 #include "razlomak.h"
 
-// Ispisuje izraz poput "2x1 - x3"
-void ispisiIzraz(const std::vector<Razlomak>&);
+// Ispisuje izraz poput "2x1 - x3". Ako imena varijabli nisu zadana, to su x1, x2, ...
+void ispisiIzraz(const std::vector<Razlomak>&, const std::vector<std::string>& nazivi = {});
 
 class LpModel{
 

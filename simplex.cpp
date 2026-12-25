@@ -42,7 +42,7 @@ void Simplex::ispisiRjesenje() const{
     for(int i=1; i<=tablica.brOgranicenja(); i++) x[tablica.baznaVarijabla(i)] = tablica.b(i);
 
     std::cout<<"\nOptimalno rjesenje:\n";
-    for(int j=0; j<tablica.brKolona(); j++) std::cout<<"  x"<<j+1<<" = "<<x[j]<<std::endl;
+    for(int j=0; j<tablica.brKolona(); j++) std::cout<<"  "<<tablica.naziv(j)<<" = "<<x[j]<<std::endl;
 
     //desno u redu Z stoji -Z
     std::cout<<(maksimizacija ? "  maxZ = " : "  minZ = ")<<-tablica.b(0)<<std::endl;
@@ -59,7 +59,7 @@ void Simplex::ispisiDegeneraciju(int red, int kolona) const{
     for(int i=1; i<=tablica.brOgranicenja(); i++){
         if(tablica.element(i, kolona) > 0 && tablica.b(i) / tablica.element(i, kolona) == najmanji){
             if(broj > 0) redovi += ", ";
-            redovi += "x" + std::to_string(tablica.baznaVarijabla(i) + 1);
+            redovi += tablica.naziv(tablica.baznaVarijabla(i));
             broj++;
         }
     }
@@ -67,14 +67,14 @@ void Simplex::ispisiDegeneraciju(int red, int kolona) const{
     if(broj > 1)
         std::cout<<"Degeneracija: jednak najmanji kolicnik u redovima "<<redovi<<", uzima se prvi.\n";
     if(najmanji == 0)
-        std::cout<<"Degeneracija: najmanji kolicnik je 0, pa se Z u ovoj iteraciji ne mijenja.\n";
+        std::cout<<"Degeneracija: najmanji kolicnik je 0, pa se "<<tablica.nazivCilja()<<" u ovoj iteraciji ne mijenja.\n";
 }
 
 void Simplex::ispisiNapomene() const{
     //degenerisano rjesenje: neka bazna varijabla je jednaka nuli
     for(int i=1; i<=tablica.brOgranicenja(); i++){
         if(tablica.b(i) == 0)
-            std::cout<<"\nRjesenje je degenerisano: bazna varijabla x"<<tablica.baznaVarijabla(i)+1<<" = 0.\n";
+            std::cout<<"\nRjesenje je degenerisano: bazna varijabla "<<tablica.naziv(tablica.baznaVarijabla(i))<<" = 0.\n";
     }
 
     //visestruko rjesenje: nebazna varijabla ima 0 u redu Z
@@ -82,20 +82,24 @@ void Simplex::ispisiNapomene() const{
         if(tablica.uBazi(j) || tablica.element(0, j) != 0) continue;
 
         int red = nadjiIzlazni(j);
-        std::cout<<"\nNebazna varijabla x"<<j+1<<" ima 0 u redu Z.\n";
+        std::cout<<"\nNebazna varijabla "<<tablica.naziv(j)<<" ima 0 u redu Z.\n";
 
         if(red == -1)
-            std::cout<<"Visestruko rjesenje: x"<<j+1<<" se moze neograniceno povecavati, a Z ostaje isti.\n";
+            std::cout<<"Visestruko rjesenje: "<<tablica.naziv(j)<<" se moze neograniceno povecavati, a Z ostaje isti.\n";
         else if(tablica.b(red) > 0)
-            std::cout<<"Visestruko rjesenje: uvodjenjem x"<<j+1<<" u bazu (izlazi x"<<tablica.baznaVarijabla(red)+1
+            std::cout<<"Visestruko rjesenje: uvodjenjem "<<tablica.naziv(j)<<" u bazu (izlazi "<<tablica.naziv(tablica.baznaVarijabla(red))
                      <<") dobija se drugo optimalno rjesenje s istim Z.\n";
         else
-            std::cout<<"Moguce visestruko rjesenje: zbog degeneracije uvodjenje x"<<j+1
+            std::cout<<"Moguce visestruko rjesenje: zbog degeneracije uvodjenje "<<tablica.naziv(j)
                      <<" u bazu ne mijenja vrijednosti varijabli.\n";
     }
 }
 
-void Simplex::rijesi(){
+void Simplex::rijesi(const std::string& naslovPocetne){
+    if(iteriraj(naslovPocetne)) ispisiRjesenje();
+}
+
+bool Simplex::iteriraj(const std::string& naslovPocetne){
     for(int i=1; i<=tablica.brOgranicenja(); i++){
         if(tablica.b(i) < 0)
             throw std::invalid_argument("Obicni simplex zahtijeva da svi slobodni clanovi budu >= 0.");
@@ -104,39 +108,39 @@ void Simplex::rijesi(){
     const int maxIteracija = 100; //zastita od kruzenja kod degeneracije
 
     for(int iteracija=0; iteracija<=maxIteracija; iteracija++){
-        if(iteracija == 0) std::cout<<"\nPocetna tablica:\n\n";
+        if(iteracija == 0) std::cout<<"\n"<<naslovPocetne<<"\n\n";
         else std::cout<<"\nTablica nakon "<<iteracija<<". iteracije:\n\n";
 
         int kolona = nadjiUlaznu();
         if(kolona == -1){
             tablica.ispisi();
-            std::cout<<"\nU redu Z nema "<<(maksimizacija ? "pozitivnih" : "negativnih")
+            std::cout<<"\nU redu "<<tablica.nazivCilja()<<" nema "<<(maksimizacija ? "pozitivnih" : "negativnih")
                      <<" koeficijenata, rjesenje je optimalno.\n";
-            ispisiRjesenje();
-            return;
+            return true;
         }
 
         int red = nadjiIzlazni(kolona);
         tablica.ispisi(red, kolona);
 
-        std::cout<<"\nUlazi u bazu:   x"<<kolona+1<<"  ("
+        std::cout<<"\nUlazi u bazu:   "<<tablica.naziv(kolona)<<"  ("
                  <<(maksimizacija ? "najveci pozitivan" : "najnegativniji")
-                 <<" koeficijent u redu Z: "<<tablica.element(0, kolona)<<")\n";
+                 <<" koeficijent u redu "<<tablica.nazivCilja()<<": "<<tablica.element(0, kolona)<<")\n";
 
         if(red == -1){
-            std::cout<<"U koloni x"<<kolona+1<<" nema pozitivnih elemenata, "
+            std::cout<<"U koloni "<<tablica.naziv(kolona)<<" nema pozitivnih elemenata, "
                      <<"pa je rjesenje neograniceno.\n";
-            return;
+            return false;
         }
 
-        std::cout<<"Izlazi iz baze: x"<<tablica.baznaVarijabla(red)+1<<"  (najmanji kolicnik: "
+        std::cout<<"Izlazi iz baze: "<<tablica.naziv(tablica.baznaVarijabla(red))<<"  (najmanji kolicnik: "
                  <<tablica.b(red) / tablica.element(red, kolona)<<")\n";
         std::cout<<"Pivot element:  "<<tablica.element(red, kolona)
-                 <<"  (red x"<<tablica.baznaVarijabla(red)+1<<", kolona x"<<kolona+1<<")\n";
+                 <<"  (red "<<tablica.naziv(tablica.baznaVarijabla(red))<<", kolona "<<tablica.naziv(kolona)<<")\n";
         ispisiDegeneraciju(red, kolona);
 
         tablica.pivotiraj(red, kolona);
     }
 
     std::cout<<"\nPrekid nakon "<<maxIteracija<<" iteracija: simplex vjerovatno kruzi (degeneracija).\n";
+    return false;
 }

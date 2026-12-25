@@ -7,22 +7,33 @@
 #include "table.h"
 #include "simplex.h"
 #include "standardni_oblik.h"
+#include "dvofazna.h"
 #include "unos.h"
 #include "primjeri.h"
+
+// Za modele sa vjestackim varijablama korisnik bira metodu.
+// Veliko M jos nije uradjeno, pa se nakon tog izbora pita ponovo.
+static void izaberiMetodu(){
+    std::cout << "\nOvaj zadatak ne moze se rijesiti obicnim simplexom jer ima vjestacke varijable.\n"
+              << "Potrebna je dvofazna metoda ili metoda velikog M:\n"
+              << "  1. Uradi dvofaznom metodom\n"
+              << "  2. Uradi metodom velikog M\n";
+
+    while(procitajCijeli("Izbor: ", 1, 2) == 2)
+        std::cout << "Metoda velikog M jos nije uradjena. Za sada izaberite 1.\n";
+}
 
 static void rijesi(LpModel& lp){
     StandardniOblik oblik = napraviStandardniOblik(lp);
     oblik.ispisi(lp);
-    Tablica tablica(lp.get_kZ(), oblik.matrica, oblik.b, oblik.baza);
+    Tablica tablica(lp.get_kZ(), oblik.matrica, oblik.b, oblik.baza, oblik.nazivi());
 
-    if(oblik.vjestacke.empty()){
+    //bez vjestackih varijabli pocetna baza je dopustiva i dovoljan je obicni simplex
+    if(oblik.vjestacke.empty())
         Simplex(tablica, lp.get_tipZx()).rijesi();
-    }
     else{
-        std::cout << "\nPocetna tablica:\n\n";
-        tablica.ispisi();
-        std::cout << "\nU bazi su vjestacke varijable, pa obicni simplex nije dovoljan.\n"
-                  << "Dvofazna metoda i metoda velikog M jos nisu uradjene.\n";
+        izaberiMetodu(); //za sada se vraca samo kada je izabrana dvofazna
+        DvofaznaMetoda(tablica, lp.get_kZ(), lp.get_tipZx(), oblik.vjestacke.size()).rijesi();
     }
 }
 

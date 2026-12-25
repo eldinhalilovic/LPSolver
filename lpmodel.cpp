@@ -28,7 +28,7 @@ void LpModel::seter_tipOgr(const std::vector<int>& ogr){
 }
 
 // Ispisuje npr. "5x1 - 2x3". Nule se preskacu, a prvi ispisani clan nema "+".
-void ispisiIzraz(const std::vector<Razlomak>& koef){
+void ispisiIzraz(const std::vector<Razlomak>& koef, const std::vector<std::string>& nazivi){
     bool prvi = true;
     int n = koef.size();
     for(int i=0; i<n; i++){
@@ -40,7 +40,8 @@ void ispisiIzraz(const std::vector<Razlomak>& koef){
         Razlomak iznos = koef[i] < 0 ? -koef[i] : koef[i];
         if(iznos != 1) std::cout<<iznos; //umjesto 1x3 ispisuje se samo x3
 
-        std::cout<<"x"<<i+1;
+        if(nazivi.empty()) std::cout<<"x"<<i+1;
+        else std::cout<<nazivi[i];
         prvi = false;
     }
     if(prvi) std::cout<<"0";

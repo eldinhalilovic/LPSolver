@@ -1,6 +1,7 @@
 #ifndef SIMPLEX_H
 #define SIMPLEX_H
 
+#include <string>
 #include "table.h"
 
 // Obicni simplex nad vec pripremljenom tablicom (pocetna baza je dopustiva)
@@ -16,7 +17,10 @@ class Simplex{
 
 public:
     Simplex(Tablica&, bool maksimizacija);
-    void rijesi();
+    //iteracije do optimalne tablice; false ako je rjesenje neograniceno ili simplex kruzi
+    bool iteriraj(const std::string& naslovPocetne = "Pocetna tablica:");
+    //iteracije i ispis rjesenja
+    void rijesi(const std::string& naslovPocetne = "Pocetna tablica:");
 };
 
 #endif // SIMPLEX_H
