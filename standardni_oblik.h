@@ -1,12 +1,13 @@
 #ifndef STANDARDNI_OBLIK_H
 #define STANDARDNI_OBLIK_H
 
+#include <string>
 #include <vector>
 #include "lpmodel.h"
 
 // Model pretvoren u jednacine sa b >= 0.
 // Varijable se numerisu od 0 (0 je x1): prvo originalne, zatim dopunske i viskovne
-// redom po ogranicenjima, a vjestacke na kraju.
+// redom po ogranicenjima (x), a vjestacke na kraju (y1, y2, ...).
 struct StandardniOblik{
     std::vector<std::vector<Razlomak>> matrica;
     std::vector<Razlomak> b;
@@ -17,6 +18,7 @@ struct StandardniOblik{
     std::vector<int> vjestacke; //dodane za >= i =
     std::vector<int> pomnozeni; //ogranicenja pomnozena sa -1
 
+    std::vector<std::string> nazivi() const; //imena svih varijabli po kolonama
     void ispisi(LpModel&) const;
 };
 

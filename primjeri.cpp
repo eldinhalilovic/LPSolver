@@ -30,7 +30,7 @@ std::vector<Primjer> gotoviPrimjeri(){
         {"Neograniceno rjesenje",
          napravi("max", {1, 1}, {{-1, 1}}, {1})},
 
-        {"Ogranicenje >= (za sada samo standardni oblik)",
+        {"Dvofazna metoda ili metoda veliko M, minimizacija",
          napravi("min", {2, 3}, {{1, 1}, {1, 0}}, {4, 3}, {1, -1})}
     };
 }

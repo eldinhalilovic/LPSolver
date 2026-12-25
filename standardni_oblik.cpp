@@ -46,18 +46,33 @@ StandardniOblik napraviStandardniOblik(LpModel& lp){
     return s;
 }
 
+std::vector<std::string> StandardniOblik::nazivi() const{
+    int brKolona = matrica[0].size();
+    int brX = brKolona - vjestacke.size(); //vjestacke su na kraju
+
+    std::vector<std::string> imena;
+    for(int j=0; j<brKolona; j++){
+        if(j < brX) imena.push_back("x" + std::to_string(j+1));
+        else imena.push_back("y" + std::to_string(j-brX+1));
+    }
+    return imena;
+}
+
 // Ispisuje npr. "Dopunske varijable: x3, x4"
-static void ispisiListu(const std::string& naslov, const std::vector<int>& indeksi){
+static void ispisiListu(const std::string& naslov, const std::vector<int>& indeksi,
+                        const std::vector<std::string>& imena){
     if(indeksi.empty()) return;
 
     std::cout<<naslov;
     int n = indeksi.size();
     for(int i=0; i<n; i++)
-        std::cout<<(i ? ", " : "")<<"x"<<indeksi[i]+1;
+        std::cout<<(i ? ", " : "")<<imena[indeksi[i]];
     std::cout<<std::endl;
 }
 
 void StandardniOblik::ispisi(LpModel& lp) const{
+    std::vector<std::string> imena = nazivi();
+
     std::cout<<"\nStandardni oblik:\n\n";
 
     for(int i : pomnozeni)
@@ -70,12 +85,15 @@ void StandardniOblik::ispisi(LpModel& lp) const{
     int m = matrica.size();
     for(int i=0; i<m; i++){
         std::cout<<"  ";
-        ispisiIzraz(matrica[i]);
+        ispisiIzraz(matrica[i], imena);
         std::cout<<" = "<<b[i]<<std::endl;
     }
-    std::cout<<"xi >= 0, i = 1, ..., "<<matrica[0].size()<<".\n\n";
+    int brX = imena.size() - vjestacke.size();
+    std::cout<<"xi >= 0, i = 1, ..., "<<brX<<".\n";
+    if(!vjestacke.empty()) std::cout<<"yi >= 0, i = 1, ..., "<<vjestacke.size()<<".\n";
+    std::cout<<std::endl;
 
-    ispisiListu("Dopunske varijable:  ", dopunske);
-    ispisiListu("Viskovne varijable:  ", viskovne);
-    ispisiListu("Vjestacke varijable: ", vjestacke);
+    ispisiListu("Dopunske varijable:  ", dopunske, imena);
+    ispisiListu("Viskovne varijable:  ", viskovne, imena);
+    ispisiListu("Vjestacke varijable: ", vjestacke, imena);
 }
