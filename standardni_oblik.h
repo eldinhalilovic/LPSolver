@@ -7,7 +7,8 @@
 
 // Model pretvoren u jednacine sa b >= 0.
 // Varijable se numerisu od 0 (0 je x1): prvo originalne, zatim dopunske i viskovne
-// redom po ogranicenjima (x), a vjestacke na kraju (y1, y2, ...).
+// redom po ogranicenjima (x), a vjestacke na kraju.
+// Vjestacke se u dvofaznoj metodi zovu y1, y2, ..., a u metodi velikog M nastavljaju numeraciju x.
 struct StandardniOblik{
     std::vector<std::vector<Razlomak>> matrica;
     std::vector<Razlomak> b;
@@ -18,8 +19,8 @@ struct StandardniOblik{
     std::vector<int> vjestacke; //dodane za >= i =
     std::vector<int> pomnozeni; //ogranicenja pomnozena sa -1
 
-    std::vector<std::string> nazivi() const; //imena svih varijabli po kolonama
-    void ispisi(LpModel&) const;
+    std::vector<std::string> nazivi(bool vjestackeY) const; //imena svih varijabli po kolonama
+    void ispisi(LpModel&, bool vjestackeY) const;
 };
 
 StandardniOblik napraviStandardniOblik(LpModel&);

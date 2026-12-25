@@ -46,13 +46,13 @@ StandardniOblik napraviStandardniOblik(LpModel& lp){
     return s;
 }
 
-std::vector<std::string> StandardniOblik::nazivi() const{
+std::vector<std::string> StandardniOblik::nazivi(bool vjestackeY) const{
     int brKolona = matrica[0].size();
     int brX = brKolona - vjestacke.size(); //vjestacke su na kraju
 
     std::vector<std::string> imena;
     for(int j=0; j<brKolona; j++){
-        if(j < brX) imena.push_back("x" + std::to_string(j+1));
+        if(j < brX || !vjestackeY) imena.push_back("x" + std::to_string(j+1));
         else imena.push_back("y" + std::to_string(j-brX+1));
     }
     return imena;
@@ -70,8 +70,8 @@ static void ispisiListu(const std::string& naslov, const std::vector<int>& indek
     std::cout<<std::endl;
 }
 
-void StandardniOblik::ispisi(LpModel& lp) const{
-    std::vector<std::string> imena = nazivi();
+void StandardniOblik::ispisi(LpModel& lp, bool vjestackeY) const{
+    std::vector<std::string> imena = nazivi(vjestackeY);
 
     std::cout<<"\nStandardni oblik:\n\n";
 
@@ -88,9 +88,9 @@ void StandardniOblik::ispisi(LpModel& lp) const{
         ispisiIzraz(matrica[i], imena);
         std::cout<<" = "<<b[i]<<std::endl;
     }
-    int brX = imena.size() - vjestacke.size();
+    int brX = imena.size() - (vjestackeY ? vjestacke.size() : 0);
     std::cout<<"xi >= 0, i = 1, ..., "<<brX<<".\n";
-    if(!vjestacke.empty()) std::cout<<"yi >= 0, i = 1, ..., "<<vjestacke.size()<<".\n";
+    if(vjestackeY && !vjestacke.empty()) std::cout<<"yi >= 0, i = 1, ..., "<<vjestacke.size()<<".\n";
     std::cout<<std::endl;
 
     ispisiListu("Dopunske varijable:  ", dopunske, imena);

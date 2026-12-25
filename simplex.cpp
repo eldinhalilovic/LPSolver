@@ -4,17 +4,22 @@
 #include <vector>
 #include "simplex.h"
 
-Simplex::Simplex(Tablica& t, bool maks) : tablica(t), maksimizacija(maks){}
+Simplex::Simplex(Tablica& t, bool maks, int brVj) : tablica(t), maksimizacija(maks), brVjestackih(brVj){}
 
 int Simplex::nadjiUlaznu() const{
     //max: najveci pozitivan koeficijent u redu Z, min: najnegativniji
+    //M je vrlo velik broj, pa prvo odlucuje koeficijent uz M, a tek onda broj bez M
     //kod jednakih se uzima prvi
     int kolona = -1;
-    Razlomak najbolji = 0;
+    Razlomak najbolji = 0, najboljiM = 0;
     for(int j=0; j<tablica.brKolona(); j++){
         Razlomak c = tablica.element(0, j);
-        if(maksimizacija ? c > najbolji : c < najbolji){
+        Razlomak m = tablica.elementM(j);
+        bool bolji = maksimizacija ? (m > najboljiM || (m == najboljiM && c > najbolji))
+                                   : (m < najboljiM || (m == najboljiM && c < najbolji));
+        if(bolji){
             najbolji = c;
+            najboljiM = m;
             kolona = j;
         }
     }
@@ -37,12 +42,26 @@ int Simplex::nadjiIzlazni(int kolona) const{
     return red;
 }
 
+int Simplex::vjestackaUBazi() const{
+    int brOstalih = tablica.brKolona() - brVjestackih;
+    for(int i=1; i<=tablica.brOgranicenja(); i++){
+        if(tablica.baznaVarijabla(i) >= brOstalih && tablica.b(i) > 0) return i;
+    }
+    return -1;
+}
+
+void Simplex::ispisiNemaRjesenja(int red) const{
+    std::cout<<"Vjestacka varijabla "<<tablica.naziv(tablica.baznaVarijabla(red))<<" je u bazi sa vrijednoscu "
+             <<tablica.b(red)<<" > 0, pa polazni problem nema dopustivih rjesenja.\n";
+}
+
 void Simplex::ispisiRjesenje() const{
     std::vector<Razlomak> x(tablica.brKolona()); //nebazne varijable su nula
     for(int i=1; i<=tablica.brOgranicenja(); i++) x[tablica.baznaVarijabla(i)] = tablica.b(i);
 
     std::cout<<"\nOptimalno rjesenje:\n";
-    for(int j=0; j<tablica.brKolona(); j++) std::cout<<"  "<<tablica.naziv(j)<<" = "<<x[j]<<std::endl;
+    int brOstalih = tablica.brKolona() - brVjestackih; //vjestacke se ne ispisuju
+    for(int j=0; j<brOstalih; j++) std::cout<<"  "<<tablica.naziv(j)<<" = "<<x[j]<<std::endl;
 
     //desno u redu Z stoji -Z
     std::cout<<(maksimizacija ? "  maxZ = " : "  minZ = ")<<-tablica.b(0)<<std::endl;
@@ -78,8 +97,8 @@ void Simplex::ispisiNapomene() const{
     }
 
     //visestruko rjesenje: nebazna varijabla ima 0 u redu Z
-    for(int j=0; j<tablica.brKolona(); j++){
-        if(tablica.uBazi(j) || tablica.element(0, j) != 0) continue;
+    for(int j=0; j<tablica.brKolona() - brVjestackih; j++){
+        if(tablica.uBazi(j) || tablica.element(0, j) != 0 || tablica.elementM(j) != 0) continue;
 
         int red = nadjiIzlazni(j);
         std::cout<<"\nNebazna varijabla "<<tablica.naziv(j)<<" ima 0 u redu Z.\n";
@@ -96,7 +115,15 @@ void Simplex::ispisiNapomene() const{
 }
 
 void Simplex::rijesi(const std::string& naslovPocetne){
-    if(iteriraj(naslovPocetne)) ispisiRjesenje();
+    if(!iteriraj(naslovPocetne)) return;
+
+    int red = vjestackaUBazi(); //moguce samo kod metode velikog M
+    if(red != -1){
+        std::cout<<"\n";
+        ispisiNemaRjesenja(red);
+        return;
+    }
+    ispisiRjesenje();
 }
 
 bool Simplex::iteriraj(const std::string& naslovPocetne){
@@ -124,11 +151,13 @@ bool Simplex::iteriraj(const std::string& naslovPocetne){
 
         std::cout<<"\nUlazi u bazu:   "<<tablica.naziv(kolona)<<"  ("
                  <<(maksimizacija ? "najveci pozitivan" : "najnegativniji")
-                 <<" koeficijent u redu "<<tablica.nazivCilja()<<": "<<tablica.element(0, kolona)<<")\n";
+                 <<" koeficijent u redu "<<tablica.nazivCilja()<<": "<<tablica.tekstCilja(kolona)<<")\n";
 
         if(red == -1){
-            std::cout<<"U koloni "<<tablica.naziv(kolona)<<" nema pozitivnih elemenata, "
-                     <<"pa je rjesenje neograniceno.\n";
+            std::cout<<"U koloni "<<tablica.naziv(kolona)<<" nema pozitivnih elemenata.\n";
+            int redVjestacke = vjestackaUBazi();
+            if(redVjestacke == -1) std::cout<<"Rjesenje je neograniceno.\n";
+            else ispisiNemaRjesenja(redVjestacke);
             return false;
         }
 

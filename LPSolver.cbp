@@ -49,6 +49,8 @@
 		<Unit filename="table.h" />
 		<Unit filename="unos.cpp" />
 		<Unit filename="unos.h" />
+		<Unit filename="velikom.cpp" />
+		<Unit filename="velikom.h" />
 		<Extensions>
 			<lib_finder disable_auto="1" />
 		</Extensions>

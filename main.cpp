@@ -8,33 +8,40 @@
 #include "simplex.h"
 #include "standardni_oblik.h"
 #include "dvofazna.h"
+#include "velikom.h"
 #include "unos.h"
 #include "primjeri.h"
 
-// Za modele sa vjestackim varijablama korisnik bira metodu.
-// Veliko M jos nije uradjeno, pa se nakon tog izbora pita ponovo.
-static void izaberiMetodu(){
+// Za modele sa vjestackim varijablama korisnik bira metodu: 1 - dvofazna, 2 - veliko M
+static int izaberiMetodu(){
     std::cout << "\nOvaj zadatak ne moze se rijesiti obicnim simplexom jer ima vjestacke varijable.\n"
               << "Potrebna je dvofazna metoda ili metoda velikog M:\n"
               << "  1. Uradi dvofaznom metodom\n"
               << "  2. Uradi metodom velikog M\n";
 
-    while(procitajCijeli("Izbor: ", 1, 2) == 2)
-        std::cout << "Metoda velikog M jos nije uradjena. Za sada izaberite 1.\n";
+    return procitajCijeli("Izbor: ", 1, 2);
 }
 
-static void rijesi(LpModel& lp){
+//metoda: 1 - dvofazna, 2 - veliko M, 0 - pita se korisnik
+static void rijesi(LpModel& lp, int zadanaMetoda = 0){
     StandardniOblik oblik = napraviStandardniOblik(lp);
-    oblik.ispisi(lp);
-    Tablica tablica(lp.get_kZ(), oblik.matrica, oblik.b, oblik.baza, oblik.nazivi());
 
     //bez vjestackih varijabli pocetna baza je dopustiva i dovoljan je obicni simplex
-    if(oblik.vjestacke.empty())
+    int metoda = 0;
+    if(!oblik.vjestacke.empty())
+        metoda = zadanaMetoda != 0 ? zadanaMetoda : izaberiMetodu();
+    bool vjestackeY = metoda != 2; //kod velikog M vjestacke se zovu x
+
+    oblik.ispisi(lp, vjestackeY);
+    Tablica tablica(lp.get_kZ(), oblik.matrica, oblik.b, oblik.baza, oblik.nazivi(vjestackeY));
+
+    int brVjestackih = oblik.vjestacke.size();
+    if(metoda == 0)
         Simplex(tablica, lp.get_tipZx()).rijesi();
-    else{
-        izaberiMetodu(); //za sada se vraca samo kada je izabrana dvofazna
-        DvofaznaMetoda(tablica, lp.get_kZ(), lp.get_tipZx(), oblik.vjestacke.size()).rijesi();
-    }
+    else if(metoda == 1)
+        DvofaznaMetoda(tablica, lp.get_kZ(), lp.get_tipZx(), brVjestackih).rijesi();
+    else
+        VelikoM(tablica, lp.get_kZ(), lp.get_tipZx(), brVjestackih).rijesi();
 }
 
 // Rucni unos, ponavlja se dok korisnik ne potvrdi da je model ispravan
@@ -77,9 +84,9 @@ int main()
                 std::cout << std::endl;
                 if(izbor == 1) rijesiRucniUnos();
                 else{
-                    LpModel& lp = primjeri[izbor - 2].model;
-                    lp.ispisiModel();
-                    rijesi(lp);
+                    Primjer& primjer = primjeri[izbor - 2];
+                    primjer.model.ispisiModel();
+                    rijesi(primjer.model, primjer.metoda);
                 }
             }
             catch(const std::exception& e){
