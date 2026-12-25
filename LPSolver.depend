@@ -1,15 +1,15 @@
 # depslib dependency file v1.0
-1798209247 source:c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\lpmodel.cpp
+1798212446 source:c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\lpmodel.cpp
 	<iostream>
 	"lpmodel.h"
 	<stdexcept>
 
-1798209247 c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\lpmodel.h
+1798212446 c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\lpmodel.h
 	<vector>
 	<string>
 	"razlomak.h"
 
-1798211997 source:c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\main.cpp
+1798214185 source:c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\main.cpp
 	<iostream>
 	<vector>
 	<string>
@@ -19,15 +19,16 @@
 	"simplex.h"
 	"standardni_oblik.h"
 	"dvofazna.h"
+	"velikom.h"
 	"unos.h"
 	"primjeri.h"
 
-1798209247 c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\table.h
+1798213880 c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\table.h
 	<string>
 	<vector>
 	"razlomak.h"
 
-1798209247 source:c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\table.cpp
+1798213880 source:c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\table.cpp
 	<iostream>
 	<algorithm>
 	<sstream>
@@ -54,16 +55,16 @@
 	<string>
 	"lpmodel.h"
 
-1798209247 c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\simplex.h
+1798213880 c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\simplex.h
 	<string>
 	"table.h"
 
-1798209247 c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\standardni_oblik.h
+1798213880 c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\standardni_oblik.h
 	<string>
 	<vector>
 	"lpmodel.h"
 
-1798207793 c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\primjeri.h
+1798214164 c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\primjeri.h
 	<string>
 	<vector>
 	"lpmodel.h"
@@ -71,25 +72,35 @@
 1798211820 source:c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\primjeri.cpp
 	"primjeri.h"
 
-1798209247 source:c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\simplex.cpp
+1798213880 source:c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\simplex.cpp
 	<iostream>
 	<stdexcept>
 	<string>
 	<vector>
 	"simplex.h"
 
-1798209247 source:c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\standardni_oblik.cpp
+1798213880 source:c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\standardni_oblik.cpp
 	<iostream>
 	<string>
 	"standardni_oblik.h"
 
-1798209247 source:c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\dvofazna.cpp
+1798212446 source:c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\dvofazna.cpp
 	<iostream>
 	<string>
 	"dvofazna.h"
 	"simplex.h"
 
-1798209247 c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\dvofazna.h
+1798212446 c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\dvofazna.h
+	<vector>
+	"table.h"
+
+1798213880 source:c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\velikom.cpp
+	<iostream>
+	"velikom.h"
+	"simplex.h"
+	"lpmodel.h"
+
+1798213880 c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\velikom.h
 	<vector>
 	"table.h"
 
