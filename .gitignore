@@ -1,0 +1,7 @@
+
+# Build directories
+bin/
+obj/
+
+# Documentation
+DOKUMENTACIJA.md
