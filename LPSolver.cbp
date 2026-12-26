@@ -41,10 +41,16 @@
 		<Unit filename="lpmodel.cpp" />
 		<Unit filename="lpmodel.h" />
 		<Unit filename="main.cpp" />
+		<Unit filename="matrica.cpp" />
+		<Unit filename="matrica.h" />
 		<Unit filename="primjeri.cpp" />
 		<Unit filename="primjeri.h" />
 		<Unit filename="razlomak.cpp" />
 		<Unit filename="razlomak.h" />
+		<Unit filename="rjesavac.cpp" />
+		<Unit filename="rjesavac.h" />
+		<Unit filename="senzitivna.cpp" />
+		<Unit filename="senzitivna.h" />
 		<Unit filename="simplex.cpp" />
 		<Unit filename="simplex.h" />
 		<Unit filename="standardni_oblik.cpp" />

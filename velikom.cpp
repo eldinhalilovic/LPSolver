@@ -6,7 +6,7 @@
 VelikoM::VelikoM(Tablica& t, const std::vector<Razlomak>& z, bool maks, int brVj)
     : tablica(t), kZ(z), maksimizacija(maks), brVjestackih(brVj){}
 
-void VelikoM::rijesi(){
+bool VelikoM::rijesi(){
     std::vector<Razlomak> kM(tablica.brKolona());
     int prva = tablica.brKolona() - brVjestackih; //prva vjestacka kolona
     for(int j=prva; j<tablica.brKolona(); j++) kM[j] = maksimizacija ? -1 : 1;
@@ -22,5 +22,5 @@ void VelikoM::rijesi(){
 
     tablica.ocistiCilj();
 
-    Simplex(tablica, maksimizacija, brVjestackih).rijesi("Tablica nakon ciscenja funkcije cilja:");
+    return Simplex(tablica, maksimizacija, brVjestackih).rijesi("Tablica nakon ciscenja funkcije cilja:");
 }

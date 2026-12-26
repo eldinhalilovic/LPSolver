@@ -14,11 +14,11 @@ class DvofaznaMetoda{
 
     bool prvaFaza(); //false ako se ne moze preci na fazu 2
     void izbaciVjestacke();
-    void drugaFaza();
+    bool drugaFaza();
 
 public:
     DvofaznaMetoda(Tablica&, const std::vector<Razlomak>& kZ, bool maksimizacija, int brVjestackih);
-    void rijesi();
+    bool rijesi(); //true ako je nadjeno optimalno rjesenje
 };
 
 #endif // DVOFAZNA_H

@@ -6,10 +6,10 @@
 DvofaznaMetoda::DvofaznaMetoda(Tablica& t, const std::vector<Razlomak>& z, bool maks, int brVjestackih)
     : tablica(t), kZ(z), maksimizacija(maks), brX(t.brKolona() - brVjestackih){}
 
-void DvofaznaMetoda::rijesi(){
-    if(!prvaFaza()) return;
+bool DvofaznaMetoda::rijesi(){
+    if(!prvaFaza()) return false;
     izbaciVjestacke();
-    drugaFaza();
+    return drugaFaza();
 }
 
 bool DvofaznaMetoda::prvaFaza(){
@@ -86,7 +86,7 @@ void DvofaznaMetoda::izbaciVjestacke(){
     tablica.ispisi();
 }
 
-void DvofaznaMetoda::drugaFaza(){
+bool DvofaznaMetoda::drugaFaza(){
     tablica.postaviCilj(kZ, "Z");
     std::cout<<"\nUmjesto W vracamo originalnu funkciju cilja:\n\n";
     tablica.ispisi();
@@ -94,5 +94,5 @@ void DvofaznaMetoda::drugaFaza(){
     tablica.ocistiCilj();
 
     Simplex simplex(tablica, maksimizacija);
-    simplex.rijesi("Tablica nakon ciscenja funkcije cilja:");
+    return simplex.rijesi("Tablica nakon ciscenja funkcije cilja:");
 }

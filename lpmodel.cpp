@@ -147,17 +147,17 @@ void LpModel::provjeriDimenzije() const{
 bool LpModel::get_tipZx() const{
     return tipZx;
 }
-std::vector<Razlomak> LpModel::get_kZ(){
+std::vector<Razlomak> LpModel::get_kZ() const{
     return koefZx;
 
 }
-std::vector<std::vector<Razlomak>> LpModel::get_kAij(){
+std::vector<std::vector<Razlomak>> LpModel::get_kAij() const{
     return koefAij;
 }
-std::vector<Razlomak> LpModel::get_kB(){
+std::vector<Razlomak> LpModel::get_kB() const{
     return koefB;
 }
-std::vector<int> LpModel::get_tipOgr(){
+std::vector<int> LpModel::get_tipOgr() const{
     return tipOgr;
 }
 

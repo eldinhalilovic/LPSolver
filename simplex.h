@@ -22,8 +22,8 @@ public:
     Simplex(Tablica&, bool maksimizacija, int brVjestackih = 0);
     //iteracije do optimalne tablice; false ako je rjesenje neograniceno ili simplex kruzi
     bool iteriraj(const std::string& naslovPocetne = "Pocetna tablica:");
-    //iteracije i ispis rjesenja
-    void rijesi(const std::string& naslovPocetne = "Pocetna tablica:");
+    //iteracije i ispis rjesenja; true ako je nadjeno optimalno rjesenje
+    bool rijesi(const std::string& naslovPocetne = "Pocetna tablica:");
     void ispisiRjesenje() const; //iz optimalne i dopustive tablice
 };
 

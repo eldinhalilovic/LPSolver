@@ -37,6 +37,29 @@ Razlomak procitajRazlomak(const std::string& poruka){
     }
 }
 
+Razlomak procitajRazlomak(const std::string& ime, const Razlomak& stara){
+    while(true){
+        std::string red = procitajRed(ime + " [" + tekstRazlomka(stara) + "]: ");
+        if(red.empty()) return stara;
+
+        std::istringstream tok(red);
+        Razlomak broj;
+        std::string visak;
+        if(tok >> broj && !(tok >> visak)) return broj;
+
+        std::cout << "Nepravilan unos. Primjeri ispravnog unosa: 5, -7/3, 2.5\n";
+    }
+}
+
+int procitajVrstu(){
+    std::string vrsta = procitajRed("Vrsta ogranicenja (<=, =, >=): ");
+    while(vrsta != "<=" && vrsta != "=" && vrsta != ">=")
+        vrsta = procitajRed("Nepravilan unos. Pokusajte opet (<=, =, >=): ");
+
+    if(vrsta == "<=") return -1;
+    return vrsta == "=" ? 0 : 1;
+}
+
 // Cita redne brojeve neogranicenih varijabli, npr. "2 4" ili "2, 4". Prazan red znaci nijedna.
 static std::vector<int> procitajNeogranicene(int brVarijabli){
     while(true){
@@ -88,14 +111,7 @@ LpModel rucniUnos(bool zaDual){
         for(int j = 0; j < brVarijabli; j++)
             koefOgr[i][j] = procitajRazlomak("Koeficijent uz x" + std::to_string(j + 1) + ": ");
 
-        std::string vrsta = procitajRed("Vrsta ogranicenja (<=, =, >=): ");
-        while(vrsta != "<=" && vrsta != "=" && vrsta != ">=")
-            vrsta = procitajRed("Nepravilan unos. Pokusajte opet (<=, =, >=): ");
-
-        if(vrsta == "<=") vrstaOgr.push_back(-1);
-        else if(vrsta == "=") vrstaOgr.push_back(0);
-        else vrstaOgr.push_back(1);
-
+        vrstaOgr.push_back(procitajVrstu());
         koefB.push_back(procitajRazlomak("Slobodni clan: "));
     }
 

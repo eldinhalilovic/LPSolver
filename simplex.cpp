@@ -114,16 +114,17 @@ void Simplex::ispisiNapomene() const{
     }
 }
 
-void Simplex::rijesi(const std::string& naslovPocetne){
-    if(!iteriraj(naslovPocetne)) return;
+bool Simplex::rijesi(const std::string& naslovPocetne){
+    if(!iteriraj(naslovPocetne)) return false;
 
     int red = vjestackaUBazi(); //moguce samo kod metode velikog M
     if(red != -1){
         std::cout<<"\n";
         ispisiNemaRjesenja(red);
-        return;
+        return false;
     }
     ispisiRjesenje();
+    return true;
 }
 
 bool Simplex::iteriraj(const std::string& naslovPocetne){

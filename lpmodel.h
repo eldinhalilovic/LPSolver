@@ -32,10 +32,10 @@ public:
     void seter_neogranicene(const std::vector<int>&); //redni brojevi od 1, ostale varijable su >= 0
 
     bool get_tipZx() const; //true - max, false - min
-    std::vector<Razlomak> get_kZ();
-    std::vector<std::vector<Razlomak>> get_kAij();
-    std::vector<Razlomak> get_kB();
-    std::vector<int> get_tipOgr();
+    std::vector<Razlomak> get_kZ() const;
+    std::vector<std::vector<Razlomak>> get_kAij() const;
+    std::vector<Razlomak> get_kB() const;
+    std::vector<int> get_tipOgr() const;
     bool jeNeogranicena(int) const; //indeks varijable od 0
     bool imaNeogranicenih() const;
 
