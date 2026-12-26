@@ -20,28 +20,31 @@ static LpModel napravi(const std::string& tip,
 
 std::vector<Primjer> gotoviPrimjeri(){
     return {
-        {"Zadatak maksimizacija",
+        {"Simplex metod, max",
          napravi("max", {2, 3}, {{-1, 1}, {1, 3}, {1, 0}}, {5, 35, 20})},
 
-        {"Zadatak minimizacija",
+        {"Simplex metod, min",
          napravi("min", {-4, -3}, {{2, 1}, {1,1}, {1, 0}}, {10, 8, 4})},
 
-        {"Degeneracija",
+        {"Simplex metod, degenerisano rjesenje, max",
          napravi("max", {1, 1}, {{1, 0}, {1, 1}}, {1, 1})},
 
-        {"Neograniceno rjesenje",
+        {"Simplex metod, neograniceno rjesenje, max",
          napravi("max", {1, 1}, {{-1, 1}}, {1})},
 
-        {"Dvofazna metoda, minimizacija",
+        {"Dvofazna metoda, min",
          napravi("min", {2, 3}, {{1, 1}, {1, 0}}, {4, 3}, {1, -1}), 1},
 
-        {"Metoda velikog M, minimizacija",
+        {"Metoda velikog M, min",
          napravi("min", {40, 60, 25, 30}, {{1, 2, 1, 0}, {1, 1, 0, 1}}, {40, 30}, {1, 1}), 2},
 
-        {"Pisanje duala, primjer sa vjezbi",
+        {"Pisanje duala, min u max",
          napravi("min", {1, -2, 1, -1, 1},
                  {{1, -2, 1, 3, 2}, {2, 3, -2, -1, 1}, {1, 3, 0, 0, -4}},
                  {6, 4, 1}, {0, -1, 1}, {2, 4}), 3},
+
+        {"Dualni simplex metod, min",
+         napravi("min", {9, 1, 1}, {{3, -1, 2}, {4, 2, -1}}, {-1, 5}, {1, 1}), 4}
 
     };
 }

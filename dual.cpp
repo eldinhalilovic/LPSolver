@@ -1,29 +1,6 @@
 #include <iostream>
 #include "dual.h"
 
-// Red ispisa: lijevo izraz, desno kratko objasnjenje u zagradi
-struct Red{
-    std::string izraz;
-    std::string opis;
-};
-
-// Ispisuje redove tako da objasnjenja budu poravnata
-static void ispisiRedove(const std::vector<Red>& redovi){
-    std::size_t sirina = 0;
-    for(const Red& red : redovi)
-        if(red.izraz.size() > sirina) sirina = red.izraz.size();
-
-    for(const Red& red : redovi)
-        std::cout << red.izraz << std::string(sirina - red.izraz.size() + 4, ' ')
-                  << "(" << red.opis << ")\n";
-}
-
-static std::string tekstRazlomka(const Razlomak& r){
-    std::string tekst = std::to_string(r.brojnik());
-    if(r.nazivnik() != 1) tekst += "/" + std::to_string(r.nazivnik());
-    return tekst;
-}
-
 static std::string znak(int tip){
     if(tip == -1) return " <= ";
     if(tip == 0) return " = ";
@@ -68,13 +45,13 @@ void Dual::ispisiPripremu() const{
               << ": sva ogranicenja moraju biti " << trazeni << " ili =):\n\n";
     std::cout << (maks ? "maxZ = " : "minZ = ") << tekstIzraza(c) << "\n";
 
-    std::vector<Red> redovi;
+    std::vector<RedSaOpisom> redovi;
     int m = matrica.size();
     for(int i=0; i<m; i++){
         std::string izraz = "  " + tekstIzraza(matrica[i]) + znak(tip[i]) + tekstRazlomka(b[i]);
         redovi.push_back({izraz, pomnozeno[i] ? "pomnozeno sa -1 da dobijemo " + trazeni : "ostaje isto"});
     }
-    ispisiRedove(redovi);
+    ispisiSaOpisima(redovi);
 
     std::vector<int> nenegativne, slobodne;
     int n = c.size();
@@ -97,7 +74,7 @@ void Dual::ispisiDual() const{
 
     std::cout << "\nDual (D):\n\n";
 
-    std::vector<Red> redovi;
+    std::vector<RedSaOpisom> redovi;
     redovi.push_back({std::string(maks ? "minW = " : "maxW = ") + tekstIzraza(b, y),
                       "koeficijenti su desne strane iz (P)"});
 
@@ -130,7 +107,7 @@ void Dual::ispisiDual() const{
                           + (slobodne.size() == 1 ? " neogranicena" : " neogranicene") + " po znaku",
                           slobodne.size() == 1 ? "jer mnozi jednacinu u (P)" : "jer mnoze jednacine u (P)"});
 
-    ispisiRedove(redovi);
+    ispisiSaOpisima(redovi);
 }
 
 void Dual::ispisi() const{

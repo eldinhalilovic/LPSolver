@@ -49,13 +49,35 @@ StandardniOblik napraviStandardniOblik(LpModel& lp){
     return s;
 }
 
+StandardniOblik napraviDualniOblik(LpModel& lp){
+    lp.provjeriDimenzije();
+
+    StandardniOblik s;
+    s.matrica = lp.get_kAij();
+    s.b = lp.get_kB();
+
+    int m = s.matrica.size();
+    int n = lp.get_kZ().size();
+    s.brOriginalnihZaU = n;
+
+    for(int i=0; i<m; i++){
+        s.matrica[i].resize(n + m);
+        s.matrica[i][n + i] = 1;
+        s.dopunske.push_back(n + i);
+        s.baza.push_back(n + i);
+    }
+    return s;
+}
+
 std::vector<std::string> StandardniOblik::nazivi(bool vjestackeY) const{
     int brKolona = matrica[0].size();
     int brX = brKolona - vjestacke.size(); //vjestacke su na kraju
 
     std::vector<std::string> imena;
     for(int j=0; j<brKolona; j++){
-        if(j < brX || !vjestackeY) imena.push_back("x" + std::to_string(j+1));
+        if(brOriginalnihZaU != -1 && j >= brOriginalnihZaU)
+            imena.push_back("u" + std::to_string(j-brOriginalnihZaU+1));
+        else if(j < brX || !vjestackeY) imena.push_back("x" + std::to_string(j+1));
         else imena.push_back("y" + std::to_string(j-brX+1));
     }
     return imena;
@@ -92,6 +114,10 @@ void StandardniOblik::ispisi(LpModel& lp, bool vjestackeY) const{
         std::cout<<" = "<<b[i]<<std::endl;
     }
     int brX = imena.size() - (vjestackeY ? vjestacke.size() : 0);
+    if(brOriginalnihZaU != -1){
+        brX = brOriginalnihZaU;
+        std::cout<<"ui >= 0, i = 1, ..., "<<dopunske.size()<<".\n";
+    }
     std::cout<<"xi >= 0, i = 1, ..., "<<brX<<".\n";
     if(vjestackeY && !vjestacke.empty()) std::cout<<"yi >= 0, i = 1, ..., "<<vjestacke.size()<<".\n";
     std::cout<<std::endl;

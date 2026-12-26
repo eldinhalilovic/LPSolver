@@ -34,6 +34,8 @@
 		</Compiler>
 		<Unit filename="dual.cpp" />
 		<Unit filename="dual.h" />
+		<Unit filename="dualni.cpp" />
+		<Unit filename="dualni.h" />
 		<Unit filename="dvofazna.cpp" />
 		<Unit filename="dvofazna.h" />
 		<Unit filename="lpmodel.cpp" />
