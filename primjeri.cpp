@@ -44,7 +44,10 @@ std::vector<Primjer> gotoviPrimjeri(){
                  {6, 4, 1}, {0, -1, 1}, {2, 4}), 3},
 
         {"Dualni simplex metod, min",
-         napravi("min", {9, 1, 1}, {{3, -1, 2}, {4, 2, -1}}, {-1, 5}, {1, 1}), 4}
+         napravi("min", {9, 1, 1}, {{3, -1, 2}, {4, 2, -1}}, {-1, 5}, {1, 1}), 4},
+
+        {"Senzitivna analiza, vjezbe 8 zadatak 1, max",
+         napravi("max", {2, 3}, {{-1, 1}, {1, 3}, {1, 0}}, {5, 35, 20}), 5}
 
     };
 }

@@ -11,6 +11,8 @@
 struct SvedeniModel{
     LpModel model;
     std::vector<std::string> opisi; //sta je uradjeno sa svakim redom
+    std::vector<int> izvor; //od kojeg je ogranicenja (od 0) nastao red
+    std::vector<int> znak; //-1 ako je red pomnozen sa -1, inace 1
     bool promijenjen = false; //false ako su sva ogranicenja vec bila <=
 };
 
@@ -31,7 +33,8 @@ class DualniSimplex{
 
 public:
     DualniSimplex(Tablica&, bool maksimizacija);
-    void rijesi();
+    //true ako je nadjeno optimalno rjesenje
+    bool rijesi(const std::string& naslovPocetne = "Pocetna tablica:");
 };
 
 #endif // DUALNI_H

@@ -21,6 +21,8 @@ SvedeniModel svediNaManjeJednako(LpModel& lp){
         noviA.push_back(red);
         noviB.push_back(pomnozi ? -b[i] : b[i]);
         s.opisi.push_back(opis);
+        s.izvor.push_back(i);
+        s.znak.push_back(pomnozi ? -1 : 1);
     };
 
     int m = a.size();
@@ -133,11 +135,11 @@ void DualniSimplex::ispisiOmjere(int red) const{
         std::cout<<"Jednak najmanji omjer u kolonama "<<jednake<<", uzima se prva.\n";
 }
 
-void DualniSimplex::rijesi(){
+bool DualniSimplex::rijesi(const std::string& naslovPocetne){
     const int maxIteracija = 100; //zastita od kruzenja kod degeneracije
 
     for(int iteracija=0; iteracija<=maxIteracija; iteracija++){
-        if(iteracija == 0) std::cout<<"\nPocetna tablica:\n\n";
+        if(iteracija == 0) std::cout<<"\n"<<naslovPocetne<<"\n\n";
         else std::cout<<"\nTablica nakon "<<iteracija<<". iteracije:\n\n";
 
         int red = nadjiIzlazni();
@@ -145,7 +147,7 @@ void DualniSimplex::rijesi(){
             tablica.ispisi();
             std::cout<<"\nSvi bi >= 0, rjesenje je optimalno.\n";
             Simplex(tablica, maksimizacija).ispisiRjesenje();
-            return;
+            return true;
         }
 
         std::string izlazna = tablica.naziv(tablica.baznaVarijabla(red));
@@ -155,7 +157,7 @@ void DualniSimplex::rijesi(){
         std::cout<<"\nIzlazi iz baze: "<<izlazna<<"  (najnegativniji b: "<<tablica.b(red)<<")\n";
         if(kolona == -1){
             std::cout<<"U redu "<<izlazna<<" nema negativnih elemenata, pa problem nema dopustivih rjesenja.\n";
-            return;
+            return false;
         }
 
         ispisiOmjere(red);
@@ -167,4 +169,5 @@ void DualniSimplex::rijesi(){
     }
 
     std::cout<<"\nPrekid nakon "<<maxIteracija<<" iteracija: simplex vjerovatno kruzi (degeneracija).\n";
+    return false;
 }

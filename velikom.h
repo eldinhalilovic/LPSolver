@@ -13,7 +13,7 @@ class VelikoM{
 
 public:
     VelikoM(Tablica&, const std::vector<Razlomak>& kZ, bool maksimizacija, int brVjestackih);
-    void rijesi();
+    bool rijesi(); //true ako je nadjeno optimalno rjesenje
 };
 
 #endif // VELIKOM_H
