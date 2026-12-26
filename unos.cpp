@@ -37,7 +37,28 @@ Razlomak procitajRazlomak(const std::string& poruka){
     }
 }
 
-LpModel rucniUnos(){
+// Cita redne brojeve neogranicenih varijabli, npr. "2 4" ili "2, 4". Prazan red znaci nijedna.
+static std::vector<int> procitajNeogranicene(int brVarijabli){
+    while(true){
+        std::string red = procitajRed("\nKoje varijable su neogranicene po znaku? (npr. 2 4, Enter ako nijedna): ");
+        for(char& znak : red)
+            if(znak == ',') znak = ' ';
+
+        std::istringstream tok(red);
+        std::vector<int> brojevi;
+        int broj;
+        bool ispravno = true;
+        while(tok >> broj){
+            if(broj < 1 || broj > brVarijabli) ispravno = false;
+            brojevi.push_back(broj);
+        }
+
+        if(ispravno && tok.eof()) return brojevi;
+        std::cout << "Nepravilan unos. Unesite brojeve varijabli od 1 do " << brVarijabli << ".\n";
+    }
+}
+
+LpModel rucniUnos(bool zaDual){
     const int najvise = 20; //da tablica ostane citljiva
     LpModel lp;
 
@@ -81,5 +102,6 @@ LpModel rucniUnos(){
     lp.seter_koefAij(koefOgr);
     lp.seter_tipOgr(vrstaOgr);
     lp.seter_koefB(koefB);
+    if(zaDual) lp.seter_neogranicene(procitajNeogranicene(brVarijabli));
     return lp;
 }

@@ -9,6 +9,7 @@
 #include "standardni_oblik.h"
 #include "dvofazna.h"
 #include "velikom.h"
+#include "dual.h"
 #include "unos.h"
 #include "primjeri.h"
 
@@ -45,9 +46,12 @@ static void rijesi(LpModel& lp, int zadanaMetoda = 0){
 }
 
 // Rucni unos, ponavlja se dok korisnik ne potvrdi da je model ispravan
-static void rijesiRucniUnos(){
+//zaDual: umjesto rjesavanja ispisuje se dual unesenog primala
+static void rijesiRucniUnos(bool zaDual){
+    if(zaDual) std::cout << "Napisi dual: upisite primalni problem.\n\n";
+
     while(true){
-        LpModel lp = rucniUnos();
+        LpModel lp = rucniUnos(zaDual);
         std::cout << "\nUneseni model:\n";
         lp.ispisiModel();
 
@@ -56,7 +60,8 @@ static void rijesiRucniUnos(){
             odgovor = procitajRed("Unesite d ili n: ");
 
         if(odgovor == "d" || odgovor == "D"){
-            rijesi(lp);
+            if(zaDual) Dual(lp).ispisi();
+            else rijesi(lp);
             return;
         }
         std::cout << "\nUnesite model ponovo.\n";
@@ -72,21 +77,23 @@ int main()
         while(true){
             std::cout << "\n========== LPSolver ==========\n";
             std::cout << "  1. Rucni unos\n";
+            std::cout << "  2. Napisi dual\n";
             for(int i = 0; i < brPrimjera; i++)
-                std::cout << "  " << i + 2 << ". " << primjeri[i].naziv << "\n";
+                std::cout << "  " << i + 3 << ". " << primjeri[i].naziv << "\n";
             std::cout << "  0. Izlaz\n";
 
-            int izbor = procitajCijeli("Izbor: ", 0, brPrimjera + 1);
+            int izbor = procitajCijeli("Izbor: ", 0, brPrimjera + 2);
             if(izbor == 0) break;
 
             //greska u jednom zadatku ne gasi program, nego se vraca na meni
             try{
                 std::cout << std::endl;
-                if(izbor == 1) rijesiRucniUnos();
+                if(izbor <= 2) rijesiRucniUnos(izbor == 2);
                 else{
-                    Primjer& primjer = primjeri[izbor - 2];
+                    Primjer& primjer = primjeri[izbor - 3];
                     primjer.model.ispisiModel();
-                    rijesi(primjer.model, primjer.metoda);
+                    if(primjer.metoda == 3) Dual(primjer.model).ispisi();
+                    else rijesi(primjer.model, primjer.metoda);
                 }
             }
             catch(const std::exception& e){

@@ -1,6 +1,8 @@
 #include<iostream>
 #include "lpmodel.h"
 #include <stdexcept>
+#include <sstream>
+#include <algorithm>
 void LpModel::seter_tipZx(const std::string& tip){
     if(tip == "max"){
         tipZx = true;
@@ -27,24 +29,51 @@ void LpModel::seter_tipOgr(const std::vector<int>& ogr){
     tipOgr = ogr;
 }
 
-// Ispisuje npr. "5x1 - 2x3". Nule se preskacu, a prvi ispisani clan nema "+".
-void ispisiIzraz(const std::vector<Razlomak>& koef, const std::vector<std::string>& nazivi){
+// Pravi npr. "5x1 - 2x3". Nule se preskacu, a prvi clan nema "+".
+std::string tekstIzraza(const std::vector<Razlomak>& koef, const std::vector<std::string>& nazivi){
+    std::ostringstream tekst;
     bool prvi = true;
     int n = koef.size();
     for(int i=0; i<n; i++){
         if(koef[i] == 0) continue;
 
-        if(koef[i] < 0) std::cout<<(prvi ? "- " : " - ");
-        else std::cout<<(prvi ? "" : " + ");
+        if(koef[i] < 0) tekst<<(prvi ? "- " : " - ");
+        else tekst<<(prvi ? "" : " + ");
 
         Razlomak iznos = koef[i] < 0 ? -koef[i] : koef[i];
-        if(iznos != 1) std::cout<<iznos; //umjesto 1x3 ispisuje se samo x3
+        if(iznos != 1) tekst<<iznos; //umjesto 1x3 ispisuje se samo x3
 
-        if(nazivi.empty()) std::cout<<"x"<<i+1;
-        else std::cout<<nazivi[i];
+        if(nazivi.empty()) tekst<<"x"<<i+1;
+        else tekst<<nazivi[i];
         prvi = false;
     }
-    if(prvi) std::cout<<"0";
+    if(prvi) tekst<<"0";
+    return tekst.str();
+}
+
+void ispisiIzraz(const std::vector<Razlomak>& koef, const std::vector<std::string>& nazivi){
+    std::cout<<tekstIzraza(koef, nazivi);
+}
+
+std::string tekstListe(const std::vector<int>& brojevi, const std::string& slovo){
+    std::string tekst;
+    for(int broj : brojevi){
+        if(!tekst.empty()) tekst += ", ";
+        tekst += slovo + std::to_string(broj);
+    }
+    return tekst;
+}
+
+void LpModel::seter_neogranicene(const std::vector<int>& brojevi){
+    neogranicene = brojevi;
+}
+
+bool LpModel::jeNeogranicena(int j) const{
+    return std::find(neogranicene.begin(), neogranicene.end(), j+1) != neogranicene.end();
+}
+
+bool LpModel::imaNeogranicenih() const{
+    return !neogranicene.empty();
 }
 
 void LpModel::ispisiZ(){
@@ -68,12 +97,22 @@ void LpModel::ispisiOgranicenja(){
         std::cout<<koefB[i]<<std::endl;
     }
     int n = koefZx.size(); //broj varijabli
-    std::cout<<"xi >= 0, i = ";
-    for(int i=0; i<n; i++){
-        if(i != n-1) std::cout<<i+1<<", ";
-        else std::cout<<i+1<<"."<<std::endl;
+    if(!imaNeogranicenih()){
+        std::cout<<"xi >= 0, i = ";
+        for(int i=0; i<n; i++){
+            if(i != n-1) std::cout<<i+1<<", ";
+            else std::cout<<i+1<<"."<<std::endl;
+        }
+        return;
     }
 
+    std::vector<int> nenegativne, slobodne;
+    for(int i=0; i<n; i++)
+        (jeNeogranicena(i) ? slobodne : nenegativne).push_back(i+1);
+
+    if(!nenegativne.empty()) std::cout<<tekstListe(nenegativne, "x")<<" >= 0."<<std::endl;
+    std::cout<<tekstListe(slobodne, "x")
+             <<(slobodne.size() == 1 ? " neogranicena" : " neogranicene")<<" po znaku."<<std::endl;
 }
 
 void LpModel::provjeriDimenzije() const{
