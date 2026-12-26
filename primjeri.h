@@ -8,7 +8,7 @@
 struct Primjer{
     std::string naziv; //ispisuje se u meniju
     LpModel model;
-    int metoda = 0; //1 - dvofazna, 2 - veliko M, 3 - pisanje duala, 0 - pita se korisnik ako zatreba
+    int metoda = 0; //1 - dvofazna, 2 - veliko M, 3 - pisanje duala, 4 - dualni simplex, 0 - pita se
 };
 
 // Gotovi primjeri. Novi primjer se dodaje u primjeri.cpp i sam se pojavi u meniju.

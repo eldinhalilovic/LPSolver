@@ -10,11 +10,25 @@
 #include "dvofazna.h"
 #include "velikom.h"
 #include "dual.h"
+#include "dualni.h"
 #include "unos.h"
 #include "primjeri.h"
 
-// Za modele sa vjestackim varijablama korisnik bira metodu: 1 - dvofazna, 2 - veliko M
-static int izaberiMetodu(){
+//metode; DUAL nije nacin rjesavanja nego oznaka primjera za pisanje duala
+enum Metoda{ PITAJ = 0, DVOFAZNA = 1, VELIKO_M = 2, DUAL = 3, DUALNI_SIMPLEX = 4 };
+
+// Za modele sa vjestackim varijablama korisnik bira metodu
+//dualni: da li se moze primijeniti i dualni simplex
+static int izaberiMetodu(bool dualni){
+    if(dualni){
+        std::cout << "  1. Uradi dualnim simplexom\n"
+                  << "  2. Uradi dvofaznom metodom\n"
+                  << "  3. Uradi metodom velikog M\n";
+
+        int izbor = procitajCijeli("Izbor: ", 1, 3);
+        return izbor == 1 ? DUALNI_SIMPLEX : izbor == 2 ? DVOFAZNA : VELIKO_M;
+    }
+
     std::cout << "\nOvaj zadatak ne moze se rijesiti obicnim simplexom jer ima vjestacke varijable.\n"
               << "Potrebna je dvofazna metoda ili metoda velikog M:\n"
               << "  1. Uradi dvofaznom metodom\n"
@@ -23,23 +37,59 @@ static int izaberiMetodu(){
     return procitajCijeli("Izbor: ", 1, 2);
 }
 
-//metoda: 1 - dvofazna, 2 - veliko M, 0 - pita se korisnik
-static void rijesi(LpModel& lp, int zadanaMetoda = 0){
+static void rijesiObicnimSimplexom(SvedeniModel& sveden){
+    if(sveden.promijenjen) ispisiSvodjenje(sveden);
+    if(ciljOptimalan(sveden.model))
+        std::cout << "\nFunkcija cilja je optimalna i svi bi >= 0, pa je pocetna tablica rjesenje.\n";
+
+    StandardniOblik oblik = napraviStandardniOblik(sveden.model);
+    oblik.ispisi(sveden.model, true);
+    Tablica tablica(sveden.model.get_kZ(), oblik.matrica, oblik.b, oblik.baza, oblik.nazivi(true));
+    Simplex(tablica, sveden.model.get_tipZx()).rijesi();
+}
+
+static void rijesiDualnimSimplexom(SvedeniModel& sveden){
+    ispisiSvodjenje(sveden);
+
+    StandardniOblik oblik = napraviDualniOblik(sveden.model);
+    oblik.ispisi(sveden.model, true);
+    Tablica tablica(sveden.model.get_kZ(), oblik.matrica, oblik.b, oblik.baza, oblik.nazivi(true));
+    DualniSimplex(tablica, sveden.model.get_tipZx()).rijesi();
+}
+
+// Bira metodu prema redu Z i slobodnim clanovima kad su sva ogranicenja <=:
+//  svi b >= 0                -> obicni simplex
+//  red Z optimalan, neki b<0 -> dualni simplex (ili dvofazna / veliko M)
+//  inace                     -> dvofazna ili veliko M
+static void rijesi(LpModel& lp, int zadanaMetoda = PITAJ){
     StandardniOblik oblik = napraviStandardniOblik(lp);
+    SvedeniModel sveden = svediNaManjeJednako(lp);
+    bool negativanB = imaNegativanB(sveden.model);
 
-    //bez vjestackih varijabli pocetna baza je dopustiva i dovoljan je obicni simplex
-    int metoda = 0;
-    if(!oblik.vjestacke.empty())
-        metoda = zadanaMetoda != 0 ? zadanaMetoda : izaberiMetodu();
-    bool vjestackeY = metoda != 2; //kod velikog M vjestacke se zovu x
+    if(!negativanB && zadanaMetoda == PITAJ){
+        rijesiObicnimSimplexom(sveden);
+        return;
+    }
 
+    bool dualni = negativanB && ciljOptimalan(lp);
+    if(dualni)
+        std::cout << "\nFunkcija cilja je optimalna i barem jedno bi < 0 (kad se ogranicenja svedu na <=),\n"
+                  << "pa se moze primijeniti dualni simplex.\n";
+
+    int metoda = zadanaMetoda != PITAJ ? zadanaMetoda : izaberiMetodu(dualni);
+
+    if(metoda == DUALNI_SIMPLEX){
+        if(!dualni) throw std::invalid_argument("Zadatak ne ispunjava uslove za dualni simplex!");
+        rijesiDualnimSimplexom(sveden);
+        return;
+    }
+
+    bool vjestackeY = metoda != VELIKO_M; //kod velikog M vjestacke se zovu x
     oblik.ispisi(lp, vjestackeY);
     Tablica tablica(lp.get_kZ(), oblik.matrica, oblik.b, oblik.baza, oblik.nazivi(vjestackeY));
 
     int brVjestackih = oblik.vjestacke.size();
-    if(metoda == 0)
-        Simplex(tablica, lp.get_tipZx()).rijesi();
-    else if(metoda == 1)
+    if(metoda == DVOFAZNA)
         DvofaznaMetoda(tablica, lp.get_kZ(), lp.get_tipZx(), brVjestackih).rijesi();
     else
         VelikoM(tablica, lp.get_kZ(), lp.get_tipZx(), brVjestackih).rijesi();
@@ -92,7 +142,7 @@ int main()
                 else{
                     Primjer& primjer = primjeri[izbor - 3];
                     primjer.model.ispisiModel();
-                    if(primjer.metoda == 3) Dual(primjer.model).ispisi();
+                    if(primjer.metoda == DUAL) Dual(primjer.model).ispisi();
                     else rijesi(primjer.model, primjer.metoda);
                 }
             }

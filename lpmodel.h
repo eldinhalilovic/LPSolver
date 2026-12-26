@@ -47,4 +47,15 @@ public:
 // Spaja slovo i redne brojeve, npr. "x2, x4"
 std::string tekstListe(const std::vector<int>&, const std::string& slovo);
 
+std::string tekstRazlomka(const Razlomak&); //npr. "5" ili "-1/3"
+
+// Red ispisa: lijevo izraz, desno kratko objasnjenje u zagradi
+struct RedSaOpisom{
+    std::string izraz;
+    std::string opis;
+};
+
+// Ispisuje redove tako da objasnjenja budu poravnata
+void ispisiSaOpisima(const std::vector<RedSaOpisom>&);
+
 #endif

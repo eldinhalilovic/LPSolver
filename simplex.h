@@ -15,7 +15,6 @@ class Simplex{
     int nadjiIzlazni(int kolona) const; //red koji izlazi iz baze, -1 ako takvog nema
     int vjestackaUBazi() const; //red u kojem je vjestacka veca od 0, -1 ako takvog nema
     void ispisiNemaRjesenja(int red) const;
-    void ispisiRjesenje() const;
     void ispisiDegeneraciju(int red, int kolona) const; //poruka prije pivotiranja
     void ispisiNapomene() const; //degenerisano i visestruko rjesenje
 
@@ -25,6 +24,7 @@ public:
     bool iteriraj(const std::string& naslovPocetne = "Pocetna tablica:");
     //iteracije i ispis rjesenja
     void rijesi(const std::string& naslovPocetne = "Pocetna tablica:");
+    void ispisiRjesenje() const; //iz optimalne i dopustive tablice
 };
 
 #endif // SIMPLEX_H

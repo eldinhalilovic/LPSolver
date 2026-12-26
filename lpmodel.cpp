@@ -64,6 +64,22 @@ std::string tekstListe(const std::vector<int>& brojevi, const std::string& slovo
     return tekst;
 }
 
+std::string tekstRazlomka(const Razlomak& r){
+    std::ostringstream tekst;
+    tekst<<r;
+    return tekst.str();
+}
+
+void ispisiSaOpisima(const std::vector<RedSaOpisom>& redovi){
+    std::size_t sirina = 0;
+    for(const RedSaOpisom& red : redovi)
+        if(red.izraz.size() > sirina) sirina = red.izraz.size();
+
+    for(const RedSaOpisom& red : redovi)
+        std::cout<<red.izraz<<std::string(sirina - red.izraz.size() + 4, ' ')
+                 <<"("<<red.opis<<")\n";
+}
+
 void LpModel::seter_neogranicene(const std::vector<int>& brojevi){
     neogranicene = brojevi;
 }
