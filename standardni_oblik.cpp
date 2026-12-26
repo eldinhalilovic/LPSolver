@@ -1,9 +1,12 @@
 #include <iostream>
 #include <string>
+#include <stdexcept>
 #include "standardni_oblik.h"
 
 StandardniOblik napraviStandardniOblik(LpModel& lp){
     lp.provjeriDimenzije();
+    if(lp.imaNeogranicenih())
+        throw std::invalid_argument("Rjesavanje sa varijablama neogranicenim po znaku nije podrzano!");
 
     StandardniOblik s;
     s.matrica = lp.get_kAij();

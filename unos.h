@@ -11,6 +11,7 @@ std::string procitajRed(const std::string& poruka); //jedan red, bez razmaka na 
 int procitajCijeli(const std::string& poruka, int najmanji, int najveci); //ponavlja dok unos nije ispravan
 Razlomak procitajRazlomak(const std::string& poruka); //prihvata 5, -7/3, 2.5 i 2,5
 
-LpModel rucniUnos();
+//zaDual: dodatno pita koje su varijable neogranicene po znaku
+LpModel rucniUnos(bool zaDual = false);
 
 #endif // UNOS_H
