@@ -28,12 +28,13 @@
 	<vector>
 	"razlomak.h"
 
-1798213880 source:c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\table.cpp
+1798400835 source:c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\table.cpp
 	<iostream>
 	<algorithm>
 	<sstream>
 	<string>
 	"table.h"
+	<windows.h>
 
 1798207793 c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\razlomak.h
 	<iostream>
@@ -69,7 +70,7 @@
 	<vector>
 	"lpmodel.h"
 
-1798318163 source:c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\primjeri.cpp
+1798667970 source:c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\primjeri.cpp
 	"primjeri.h"
 
 1798317337 source:c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\simplex.cpp
@@ -142,7 +143,7 @@
 	<vector>
 	"razlomak.h"
 
-1798317531 source:c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\matrica.cpp
+1798400794 source:c:\users\eldin\desktop\fakultet\oi aisa\lpsolverproject\lpsolver\matrica.cpp
 	<iostream>
 	<algorithm>
 	"matrica.h"

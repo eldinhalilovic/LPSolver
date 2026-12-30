@@ -17,17 +17,17 @@ static long long nzd(long long a, long long b){
 
 // Mnozenje i sabiranje koji bacaju gresku umjesto da tiho daju pogresan rezultat
 static long long pomnozi(long long a, long long b){
-    long long r;
-    if(__builtin_mul_overflow(a, b, &r))
-        throw std::overflow_error("Brojevi su preveliki za racunanje s razlomcima!");
-    return r;
+    //LLONG_MIN se ne moze pretvoriti u pozitivan broj
+    bool prevelik = a == LLONG_MIN || b == LLONG_MIN;
+    if(!prevelik && b != 0) prevelik = (a < 0 ? -a : a) > LLONG_MAX / (b < 0 ? -b : b);
+    if(prevelik) throw std::overflow_error("Brojevi su preveliki za racunanje s razlomcima!");
+    return a * b;
 }
 
 static long long saberi(long long a, long long b){
-    long long r;
-    if(__builtin_add_overflow(a, b, &r))
+    if(b > 0 ? a > LLONG_MAX - b : a < LLONG_MIN - b)
         throw std::overflow_error("Brojevi su preveliki za racunanje s razlomcima!");
-    return r;
+    return a + b;
 }
 
 Razlomak::Razlomak(long long brojnik, long long nazivnik) : br(brojnik), naz(nazivnik){
