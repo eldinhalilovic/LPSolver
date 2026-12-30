@@ -101,21 +101,24 @@ void ispisiMatricu(const std::string& ime, const Matrica& a,
                    const std::vector<std::string>& kolone, const std::vector<std::string>& redovi){
     std::cout<<"\n"<<ime<<" =\n";
 
-    std::size_t sirina = 0, sirinaReda = 0;
-    for(const Vektor& red : a)
-        for(const Razlomak& r : red) sirina = std::max(sirina, tekstRazlomka(r).size());
-    for(const std::string& k : kolone) sirina = std::max(sirina, k.size());
+    //svaka kolona je siroka koliko i njen najduzi tekst
+    int m = a.size(), n = m > 0 ? a[0].size() : 0;
+    std::vector<std::size_t> sirina(n, 0);
+    std::size_t sirinaReda = 0;
+    for(int j=0; j<n; j++){
+        if(!kolone.empty()) sirina[j] = kolone[j].size();
+        for(int i=0; i<m; i++) sirina[j] = std::max(sirina[j], tekstRazlomka(a[i][j]).size());
+    }
     for(const std::string& r : redovi) sirinaReda = std::max(sirinaReda, r.size());
 
     if(!kolone.empty()){
         std::cout<<"  "<<std::string(sirinaReda, ' ')<<"   ";
-        for(const std::string& k : kolone) std::cout<<desno(k, sirina)<<"  ";
+        for(int j=0; j<n; j++) std::cout<<desno(kolone[j], sirina[j])<<"  ";
         std::cout<<"\n";
     }
-    int m = a.size();
     for(int i=0; i<m; i++){
         std::cout<<"  "<<desno(redovi.empty() ? "" : redovi[i], sirinaReda)<<" [ ";
-        for(const Razlomak& r : a[i]) std::cout<<desno(tekstRazlomka(r), sirina)<<"  ";
+        for(int j=0; j<n; j++) std::cout<<desno(tekstRazlomka(a[i][j]), sirina[j])<<"  ";
         std::cout<<"]\n";
     }
 }

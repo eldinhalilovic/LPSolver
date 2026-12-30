@@ -4,6 +4,13 @@
 #include <string>
 #include "table.h"
 
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX //windows.h inace pravi makroe min i max
+#endif
+#include <windows.h> //sirina prozora konzole
+#endif
+
 
 Tablica::Tablica(const std::vector<Razlomak>& kZ,
                  const std::vector<std::vector<Razlomak>>& matrica,
@@ -129,58 +136,83 @@ static std::string centriraj(const std::string& s, std::size_t sirina){
     return std::string(lijevo, ' ') + s + std::string(sirina - s.size() - lijevo, ' ');
 }
 
+//Broj znakova koji staje u jedan red prozora. Kad se ispis salje u fajl, nema ogranicenja.
+static std::size_t sirinaEkrana(){
+#ifdef _WIN32
+    CONSOLE_SCREEN_BUFFER_INFO info;
+    if(GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &info))
+        return info.srWindow.Right - info.srWindow.Left; //jedan znak manje, da se red ne prelomi
+#endif
+    return std::string::npos;
+}
+
+//Jedna kolona ispisa: zaglavlje, red cilja, pa ogranicenja
+struct KolonaIspisa{
+    std::vector<std::string> polja;
+    std::size_t sirina;
+    bool dvostruka; //ispred kolone je || umjesto |
+};
+
+static KolonaIspisa napraviKolonu(const std::vector<std::string>& polja, bool dvostruka){
+    std::size_t sirina = 0;
+    for(const auto& polje : polja) sirina = std::max(sirina, polje.size());
+    return {polja, sirina + 2, dvostruka}; //razmak sa svake strane
+}
+
 void Tablica::ispisi(int pivotRed, int pivotKolona) const {
 
-    int br_kolona = brKolona(); //bez kolona Z i b
+    int n = brKolona(), m = brOgranicenja();
 
-    //sirina kolone prema najduzem tekstu u tablici
-    std::size_t sirina = cilj.size();
-    std::size_t sirinaNaziva = 0;
-    for(const auto& ime : nazivi) sirinaNaziva = std::max(sirinaNaziva, ime.size());
-    sirina = std::max(sirina, sirinaNaziva);
-    for(const auto& red : tablica)
-        for(const auto& element : red)
-            sirina = std::max(sirina, uTekst(element).size());
-    for(int j=0; j<=br_kolona; j++) //red cilja moze biti duzi zbog M
-        sirina = std::max(sirina, tekstCilja(j).size());
-    sirina += 2; //razmak sa svake strane, ili zagrade oko pivota
+    //svaka kolona je siroka koliko i njen najduzi tekst
+    std::vector<KolonaIspisa> kolone;
+    std::vector<std::string> polja = {cilj, "-1"};
+    polja.resize(m + 2, "0");
+    kolone.push_back(napraviKolonu(polja, false));
+    for(int j=0; j<=n; j++){ //zadnja je b
+        polja = {j == n ? "b" : nazivi[j], tekstCilja(j)};
+        for(int i=1; i<=m; i++){
+            std::string celija = uTekst(tablica[i][j]);
+            if(i == pivotRed && j == pivotKolona) celija = "[" + celija + "]";
+            polja.push_back(celija);
+        }
+        kolone.push_back(napraviKolonu(polja, j == 0 || j == n));
+    }
 
     //lijevo od tablice stoji oznaka bazne varijable
-    std::size_t sirinaBaze = sirinaNaziva + 2;
-    std::string praznaBaza(sirinaBaze, ' ');
+    std::size_t sirinaBaze = 0;
+    for(const auto& ime : nazivi) sirinaBaze = std::max(sirinaBaze, ime.size());
+    sirinaBaze += 2;
 
-    //vodoravna linija
-    std::string linija = praznaBaza + std::string(sirina, '-') + "++";
-    for(int j=0; j<br_kolona; j++){
-        linija += std::string(sirina, '-');
-        if(j != br_kolona-1) linija += "+";
-    }
-    linija += "++" + std::string(sirina, '-');
-
-    //zaglavlje
-    std::cout<<praznaBaza<<centriraj(cilj, sirina)<<"||";
-    for(int j=0; j<br_kolona; j++){
-        std::cout<<centriraj(nazivi[j], sirina);
-        if(j != br_kolona-1) std::cout<<"|";
-    }
-    std::cout<<"||"<<centriraj("b", sirina)<<std::endl;
-    std::cout<<linija<<std::endl;
-
-    //redovi: prvo red Z, zatim ogranicenja
-    for(int i = 0; i <= brOgranicenja(); i++) {
-
-        std::string oznaka = praznaBaza;
-        if(i > 0) oznaka = centriraj(nazivi[baza[i-1]], sirinaBaze);
-
-        std::cout<<oznaka<<centriraj(i == 0 ? "-1" : "0", sirina)<<"||";
-        for(int j=0; j<br_kolona; j++){
-            std::string celija = i == 0 ? tekstCilja(j) : uTekst(tablica[i][j]);
-            if(i == pivotRed && j == pivotKolona) celija = "[" + celija + "]";
-            std::cout<<centriraj(celija, sirina);
-            if(j != br_kolona-1) std::cout<<"|";
+    //tablica koja ne staje na ekran ispisuje se u dijelovima
+    const std::size_t ekran = sirinaEkrana();
+    int brojKolona = kolone.size();
+    int prva = 0;
+    while(prva < brojKolona){
+        std::size_t ukupno = sirinaBaze + kolone[prva].sirina;
+        int kraj = prva + 1; //prva kolona narednog dijela
+        while(kraj < brojKolona){
+            std::size_t dodatak = kolone[kraj].sirina + (kolone[kraj].dvostruka ? 2 : 1);
+            if(ukupno + dodatak > ekran) break;
+            ukupno += dodatak;
+            kraj++;
         }
-        std::string desno = i == 0 ? tekstCilja(br_kolona) : uTekst(tablica[i].back());
-        std::cout<<"||"<<centriraj(desno, sirina)<<std::endl;
-        std::cout<<linija<<std::endl;
+
+        if(prva > 0) std::cout<<"\nNastavak tablice (kolone desno):\n\n";
+
+        std::string linija(sirinaBaze, ' ');
+        for(int k=prva; k<kraj; k++){
+            if(k > prva) linija += kolone[k].dvostruka ? "++" : "+";
+            linija += std::string(kolone[k].sirina, '-');
+        }
+
+        for(int i=0; i<m+2; i++){ //zaglavlje, red cilja, pa ogranicenja
+            std::cout<<centriraj(i < 2 ? "" : nazivi[baza[i-2]], sirinaBaze);
+            for(int k=prva; k<kraj; k++){
+                if(k > prva) std::cout<<(kolone[k].dvostruka ? "||" : "|");
+                std::cout<<centriraj(kolone[k].polja[i], kolone[k].sirina);
+            }
+            std::cout<<"\n"<<linija<<std::endl;
+        }
+        prva = kraj;
     }
 }
